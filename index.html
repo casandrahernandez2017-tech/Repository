@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cupón Misterioso</title>
+<style>
+  body {
+    font-family: 'Comic Sans MS', sans-serif;
+    background: linear-gradient(135deg, #a29bfe, #81ecec);
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .coupon {
+    background: white;
+    width: 360px;
+    padding: 22px;
+    border-radius: 22px;
+    text-align: center;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+  }
+  .emoji {
+    font-size: 48px;
+    margin-bottom: 10px;
+  }
+  .title {
+    font-size: 26px;
+    font-weight: bold;
+    color: #6c5ce7;
+  }
+  .scratch-card {
+    margin-top: 20px;
+    position: relative;
+    width: 100%;
+    height: 120px;
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .hidden-text {
+    background: #ffeaa7;
+    height: 100%;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: bold;
+    color: #d63031;
+    text-align: center;
+    padding: 10px;
+  }
+  canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+    border-radius: 14px;
+  }
+</style>
+</head>
+<body>
+
+  <div class="coupon">
+    <div class="emoji">🎢🎉</div>
+
+    <div class="title">Cupón misterioso por nuestros 5 meses juntas 💕</div>
+
+    <p>Raspá para revelar tu sorpresa 👇✨</p>
+
+    <div class="scratch-card">
+      <div class="hidden-text" id="hiddenText">
+        🎁 Entradas para el Parque de Atracciones de la Costa el 26 de Diciembre.  
+        ¡Te amo! 💖
+      </div>
+      <canvas id="scratch"></canvas>
+    </div>
+  </div>
+
+<script>
+  const canvas = document.getElementById("scratch");
+  const ctx = canvas.getContext("2d");
+  const hiddenText = document.getElementById("hiddenText");
+
+  // Ajustar tamaño
+  canvas.width = canvas.offsetWidth;
+  canvas.height = canvas.offsetHeight;
+
+  // Capa gris (raspadita)
+  ctx.fillStyle = "#b2bec3";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  let drawing = false;
+
+  function getPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const x = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
+    const y = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top;
+    return { x, y };
+  }
+
+  function start(e) {
+    drawing = true;
+    scratch(e);
+  }
+
+  function end() {
+    drawing = false;
+
+    // Verificar porcentaje raspado
+    const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    let clear = 0;
+
+    for (let i = 0; i < img.data.length; i += 4) {
+      if (img.data[i + 3] === 0) clear++;
+    }
+
+    const percent = clear / (canvas.width * canvas.height) * 100;
+
+    if (percent > 60) {
+      canvas.style.opacity = 0;
+    }
+  }
+
+  function scratch(e) {
+    if (!drawing) return;
+
+    const pos = getPos(e);
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.beginPath();
+    ctx.arc(pos.x, pos.y, 18, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  canvas.addEventListener("mousedown", start);
+  canvas.addEventListener("mousemove", scratch);
+  canvas.addEventListener("mouseup", end);
+  canvas.addEventListener("mouseleave", end);
+
+  canvas.addEventListener("touchstart", start);
+  canvas.addEventListener("touchmove", scratch);
+  canvas.addEventListener("touchend", end);
+</script>
+
+</body>
+</html>
